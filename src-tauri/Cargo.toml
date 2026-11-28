@@ -1,0 +1,24 @@
+[package]
+name = "next-move"
+version = "1.0.0"
+description = "Chess analysis desktop app powered by native Stockfish 19"
+authors = ["kukzze"]
+license = "GPL-3.0-or-later"
+repository = "https://github.com/Kukzze/next-move"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+tauri-plugin-single-instance = "2"
+tauri-plugin-window-state = "2"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

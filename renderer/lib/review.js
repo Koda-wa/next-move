@@ -1,0 +1,72 @@
+// Game review maths, following the formulas lichess publishes for its analysis.
+
+/**
+ * Scores are from White's point of view: { cp } in centipawns, { mate } in moves
+ * (positive: White mates), or { mate: 0, mated: 'w' | 'b' } for a finished checkmate.
+ */
+
+/** Chance (0-100) that White wins, from a White-POV score. */
+export function winPercent(score) {
+  if (!score) return 50;
+  if (score.mate != null) {
+    if (score.mate === 0) return score.mated === 'w' ? 0 : score.mated === 'b' ? 100 : 50;
+    return score.mate > 0 ? 100 : 0;
+  }
+  const cp = Math.max(-1000, Math.min(1000, score.cp));
+  return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
+}
+
+/** Accuracy (0-100) of one move from the mover's win% before and after it. */
+export function moveAccuracy(winBefore, winAfter) {
+  const loss = Math.max(0, winBefore - winAfter);
+  const raw = 103.1668100711649 * Math.exp(-0.04354415386753951 * loss) - 3.166924740191411 + 1;
+  return Math.max(0, Math.min(100, raw));
+}
+
+/** Lichess judgement thresholds, in win% points lost by the mover. */
+export function classify(loss, isBest) {
+  if (isBest) return 'best';
+  if (loss >= 15) return 'blunder';
+  if (loss >= 10) return 'mistake';
+  if (loss >= 5) return 'inaccuracy';
+  return 'good';
+}
+
+/** Mix of arithmetic and harmonic mean, so a single blunder pulls the result down. */
+export function gameAccuracy(accuracies) {
+  if (!accuracies.length) return null;
+  const mean = accuracies.reduce((a, b) => a + b, 0) / accuracies.length;
+  const harmonic = accuracies.length / accuracies.reduce((a, b) => a + 1 / Math.max(b, 1), 0);
+  return (mean + harmonic) / 2;
+}
+
+/**
+ * Judges every move whose positions before and after have been evaluated.
+ * @param {{ turn: 'w'|'b', eval: { score: object, best: string|null } | null }[]} positions
+ *   positions[i] is the position before move i; positions[n] is the final position.
+ * @param {{ uci: string }[]} moves
+ * @returns {{ marks: (null | { cls, loss, accuracy, best })[], sides: { w, b } }}
+ */
+export function judgeLine(positions, moves) {
+  const marks = moves.map(() => null);
+  const acc = { w: [], b: [] };
+  const counts = { w: { inaccuracy: 0, mistake: 0, blunder: 0 }, b: { inaccuracy: 0, mistake: 0, blunder: 0 } };
+  moves.forEach((move, i) => {
+    const before = positions[i]?.eval;
+    const after = positions[i + 1]?.eval;
+    if (!before || !after) return;
+    const mover = positions[i].turn;
+    const pov = w => (mover === 'w' ? w : 100 - w);
+    const winBefore = pov(winPercent(before.score));
+    const winAfter = pov(winPercent(after.score));
+    const loss = Math.max(0, winBefore - winAfter);
+    const isBest = before.best != null && before.best === move.uci;
+    const cls = classify(loss, isBest);
+    const accuracy = moveAccuracy(winBefore, winAfter);
+    marks[i] = { cls, loss, accuracy, best: before.best };
+    acc[mover].push(accuracy);
+    if (cls in counts[mover]) counts[mover][cls]++;
+  });
+  const side = c => ({ accuracy: gameAccuracy(acc[c]), moves: acc[c].length, ...counts[c] });
+  return { marks, sides: { w: side('w'), b: side('b') } };
+}

@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next Move</title>
+<style>
+  :root {
+    --bg: #131416;
+    --panel: #1b1d20;
+    --panel-2: #23262a;
+    --line: #2c3035;
+    --text: #ebe8e1;
+    --muted: #8a9097;
+    --faint: #5d636a;
+    --accent: #d8a24a;
+    --good: #5fae84;
+    --bad: #d9705f;
+    --warn: #e0964f;
+    --meh: #d6c25a;
+    --light: #e8e2d2;
+    --dark: #7f9471;
+    --sel: rgba(216, 162, 74, .55);
+    --last: rgba(216, 162, 74, .3);
+    --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    --sq: 72px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font: 14px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+  button, select, input { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; } ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }
+
+  .app { display: grid; grid-template-columns: auto 360px; gap: 24px; height: 100%;
+    justify-content: center; align-items: center; padding: 16px 20px; }
+
+  /* Board column */
+  .left { display: flex; flex-direction: column; gap: 8px; }
+  .palette { display: flex; gap: 2px; padding: 3px; margin-left: 30px; width: max-content; border-radius: 8px; background: var(--panel); }
+  .palette .pc { width: calc(var(--sq) * .62); height: calc(var(--sq) * .62); border-radius: 6px; cursor: grab; display: grid; place-items: center; }
+  .palette .pc:hover { background: var(--panel-2); }
+  .palette .pc.armed { background: var(--sel); }
+  .palette .pc img { width: 90%; height: 90%; pointer-events: none; }
+  .palette .sep { width: 1px; background: var(--line); margin: 6px 4px; }
+  .palette .eraser { font-size: 15px; color: var(--muted); }
+  .board-row { display: flex; gap: 10px; }
+
+  .evalbar { width: 20px; height: calc(var(--sq) * 8); border-radius: 4px; overflow: hidden; background: #2b2e33; position: relative; flex: none; }
+  .evalbar .fill { position: absolute; left: 0; right: 0; bottom: 0; height: 50%; background: #efebe2; transition: height .4s ease; }
+  .evalbar.flipped .fill { bottom: auto; top: 0; }
+  .evalbar .mid { position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--accent); opacity: .7; }
+  .evalbar .num { position: absolute; left: 0; right: 0; font: 700 9px var(--mono); text-align: center; z-index: 1; }
+  .evalbar .num.at-top { top: 4px; } .evalbar .num.at-bottom { bottom: 4px; }
+  .evalbar .num.on-light { color: #24272b; } .evalbar .num.on-dark { color: #efebe2; }
+
+  .board-wrap { position: relative; width: calc(var(--sq) * 8); height: calc(var(--sq) * 8); border-radius: 4px;
+    overflow: hidden; box-shadow: 0 14px 40px rgba(0,0,0,.45); }
+  .board { display: grid; grid-template-columns: repeat(8, var(--sq)); grid-auto-rows: var(--sq); user-select: none; touch-action: none; }
+  .sq { position: relative; }
+  .sq.l { background: var(--light); } .sq.d { background: var(--dark); }
+  .sq.last::after, .sq.sel::after { content: ""; position: absolute; inset: 0; }
+  .sq.last::after { background: var(--last); }
+  .sq.sel::after { background: var(--sel); }
+  .sq.check { background-image: radial-gradient(circle, rgba(230, 60, 40, .95) 0%, rgba(230, 60, 40, .5) 40%, rgba(230, 60, 40, 0) 72%); }
+  .sq.drop { box-shadow: inset 0 0 0 3px var(--accent); }
+  .sq.tgt::before { content: ""; position: absolute; left: 50%; top: 50%; width: 30%; height: 30%; transform: translate(-50%, -50%);
+    border-radius: 50%; background: rgba(20, 22, 24, .22); z-index: 2; pointer-events: none; }
+  .sq.tgt.cap::before { width: 92%; height: 92%; background: none; border: 5px solid rgba(20, 22, 24, .22); }
+  .sq img { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; z-index: 1; }
+  .sq img.lifted { opacity: .25; }
+  .coord { position: absolute; font-size: 10px; font-weight: 650; z-index: 2; pointer-events: none; }
+  .coord.r { top: 2px; left: 3px; } .coord.f { bottom: 1px; right: 4px; }
+  .sq.l .coord { color: var(--dark); } .sq.d .coord { color: var(--light); }
+  svg.arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+  .promo { position: absolute; width: var(--sq); z-index: 5; display: flex; flex-direction: column;
+    box-shadow: 0 6px 24px rgba(0,0,0,.55); border-radius: 4px; overflow: hidden; }
+  .promo button { width: var(--sq); height: var(--sq); border: 0; padding: 4px; background: #f3efe6; cursor: pointer; }
+  .promo button:hover { background: #fff7e3; }
+  .promo img { width: 100%; height: 100%; }
+  .ghost { position: fixed; pointer-events: none; z-index: 100; width: var(--sq); height: var(--sq); transform: translate(-50%, -50%); }
+  .status { margin-left: 30px; color: var(--muted); font-size: 13px; min-height: 18px; }
+  .status.err { color: var(--bad); }
+
+  /* Side panel */
+  .side { max-height: calc(100vh - 32px); overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 2px; }
+  .card { background: var(--panel); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .card h3 { margin: 0; font-size: 11px; font-weight: 600; color: var(--faint); letter-spacing: .02em; }
+  .card-head { display: flex; justify-content: space-between; align-items: center; }
+
+  .hero { gap: 12px; }
+  .hero-top { display: flex; align-items: center; gap: 12px; }
+  .hero .piece { width: 44px; height: 44px; flex: none; background: var(--panel-2); border-radius: 8px; display: grid; place-items: center; }
+  .hero .piece img { width: 38px; height: 38px; }
+  .hero .move { flex: 1; min-width: 0; font-size: 30px; font-weight: 700; line-height: 1.05; }
+  .hero .move small { display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 3px; }
+  .hero .score { font: 700 20px var(--mono); text-align: right; }
+  .wdl { display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: var(--panel-2); }
+  .wdl span { transition: width .4s ease; }
+  .wdl .w { background: #efebe2; } .wdl .d { background: #7b8188; } .wdl .b { background: #0c0d0e; }
+  .wdl-txt { display: flex; justify-content: space-between; font: 11px var(--mono); color: var(--muted); }
+  .meta { font: 11px var(--mono); color: var(--muted); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+  .btn { background: var(--panel-2); border: 1px solid var(--line); border-radius: 7px; padding: 6px 11px; cursor: pointer; white-space: nowrap; }
+  .btn:hover:not(:disabled) { border-color: #4a5058; }
+  .btn.primary { background: var(--accent); color: #1c1608; border-color: transparent; font-weight: 650; }
+  .btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .btn.wide { flex: 1; }
+  .btn.icon { padding: 6px 9px; min-width: 34px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .spacer { flex: 1; }
+  .seg { display: inline-flex; background: var(--panel-2); border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+  .seg button { background: none; border: 0; padding: 5px 10px; cursor: pointer; color: var(--muted); }
+  .seg button:hover { color: var(--text); }
+  .seg button.on { background: #383e45; color: var(--text); }
+  .label { color: var(--muted); font-size: 12px; width: 58px; flex: none; }
+
+  .lines { display: flex; flex-direction: column; gap: 2px; }
+  .ln { display: flex; gap: 10px; padding: 6px 8px; border-radius: 6px; cursor: pointer; align-items: baseline; }
+  .ln:hover { background: var(--panel-2); }
+  .ln .ev { font: 650 12px var(--mono); min-width: 52px; padding: 1px 5px; border-radius: 4px; text-align: center; flex: none; }
+  .ln .ev.pos { background: #efebe2; color: #1b1d20; } .ln .ev.neg { background: #0c0d0e; color: #efebe2; }
+  .ln .pv { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ln .pv .no { color: var(--faint); margin-right: 2px; }
+  .ln .tok { border-radius: 3px; padding: 0 1px; }
+  .ln .tok:hover { background: #383e45; color: var(--text); }
+  .ln .tok.first { color: var(--text); font-weight: 650; }
+  .empty { color: var(--faint); font-size: 13px; padding: 4px 2px; }
+
+  .graph { height: 64px; border-radius: 6px; overflow: hidden; background: #0e0f10; cursor: pointer; position: relative; }
+  .graph svg { width: 100%; height: 100%; display: block; }
+  .graph .area { fill: #e9e5dc; }
+  .graph .mid { stroke: #6b7178; stroke-width: 1; }
+  .graph .mark { stroke-width: 2; }
+  .graph .mark.blunder { stroke: var(--bad); } .graph .mark.mistake { stroke: var(--warn); }
+  .graph .cursor { stroke: var(--accent); stroke-width: 2; }
+  .sides { display: grid; grid-template-columns: auto auto 1fr; gap: 3px 10px; font-size: 12px; align-items: baseline; }
+  .sides .who { color: var(--muted); }
+  .sides .acc { font: 650 13px var(--mono); }
+  .sides .counts { color: var(--faint); font-family: var(--mono); text-align: right; }
+  .sides .counts b { font-weight: 600; } .sides .counts .blunder { color: var(--bad); } .sides .counts .mistake { color: var(--warn); } .sides .counts .inaccuracy { color: var(--meh); }
+  .progress { height: 4px; border-radius: 2px; background: var(--panel-2); overflow: hidden; }
+  .progress span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s ease; }
+
+  .moves { position: relative; display: grid; grid-template-columns: 34px 1fr 1fr; gap: 1px 4px; font-size: 13px; max-height: 150px; overflow-y: auto; }
+  .moves .no { color: var(--faint); font: 12px var(--mono); padding: 3px 0; }
+  .moves .mv { padding: 2px 6px; border-radius: 4px; cursor: pointer; white-space: nowrap; }
+  .moves .mv:hover { background: var(--panel-2); }
+  .moves .mv.cur { background: #383e45; font-weight: 650; }
+  .moves .mv.start { grid-column: 1 / -1; color: var(--faint); font-size: 12px; }
+  .moves .mv.skip { cursor: default; color: var(--faint); } .moves .mv.skip:hover { background: none; }
+  .moves .mv i { font-style: normal; font-weight: 700; margin-left: 2px; }
+  .moves .mv.blunder i { color: var(--bad); } .moves .mv.mistake i { color: var(--warn); } .moves .mv.inaccuracy i { color: var(--meh); }
+  .moves .empty.span { grid-column: 1 / -1; }
+
+  .checks { display: grid; grid-template-columns: auto auto; gap: 4px 14px; font-size: 13px; }
+  .checks label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+  .checks label.off { opacity: .35; cursor: default; }
+  input[type=checkbox], input[type=range] { accent-color: var(--accent); }
+  .fen { display: flex; gap: 6px; }
+  .fen input { flex: 1; min-width: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 7px; padding: 6px 8px; font: 11px var(--mono); }
+  textarea.pgn { width: 100%; height: 96px; background: var(--bg); border: 1px solid var(--line); border-radius: 7px;
+    padding: 8px; font: 12px var(--mono); color: var(--text); resize: vertical; }
+  .note { font-size: 12px; color: var(--faint); }
+  details { font-size: 12px; color: var(--muted); }
+  details summary { cursor: pointer; color: var(--faint); }
+  details .keys { line-height: 2; margin-top: 6px; }
+  kbd { font: 11px var(--mono); background: var(--panel-2); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; color: var(--text); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); display: inline-block; margin-right: 6px; vertical-align: 1px; flex: none; }
+  .dot.run { background: var(--good); animation: blink 1s infinite; }
+  .dot.err { background: var(--bad); }
+  @keyframes blink { 50% { opacity: .3; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="left">
+    <div class="palette" id="palTop"></div>
+    <div class="board-row">
+      <div class="evalbar" id="evalbar">
+        <div class="fill" id="evalfill"></div><div class="mid"></div>
+        <div class="num" id="evalnum"></div>
+      </div>
+      <div class="board-wrap" id="boardWrap">
+        <div class="board" id="board"></div>
+        <svg class="arrows" id="arrows" viewBox="0 0 8 8" aria-hidden="true"></svg>
+        <div class="promo" id="promo" hidden></div>
+      </div>
+    </div>
+    <div class="palette" id="palBot"></div>
+    <div class="status" id="status" role="status"></div>
+  </div>
+
+  <div class="side">
+    <section class="card hero">
+      <div class="hero-top">
+        <div class="piece" id="bestPiece"></div>
+        <div class="move" id="bestMove">–<small>Starting engine…</small></div>
+        <div class="score" id="score">–</div>
+      </div>
+      <div class="wdl" id="wdl"><span class="w"></span><span class="d"></span><span class="b"></span></div>
+      <div class="wdl-txt" id="wdlTxt"><span>White –</span><span>Draw –</span><span>Black –</span></div>
+      <div class="row">
+        <button class="btn primary wide" id="playBtn" title="Play the best move (Space)" disabled>Play move</button>
+        <button class="btn wide" id="calcBtn" title="Calculate (Enter)">Calculate</button>
+      </div>
+      <div class="meta"><span id="engState"><span class="dot"></span>engine starting…</span></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h3>Top lines</h3><span class="meta" id="depth"></span></div>
+      <div class="lines" id="lines"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h3>Game</h3><span class="note" id="reviewNote"></span></div>
+      <div class="graph" id="graph" hidden title="Evaluation over the game. Click to jump."><svg id="graphSvg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div>
+      <div class="sides" id="sides" hidden></div>
+      <div class="progress" id="reviewProgress" hidden><span id="reviewBar"></span></div>
+      <div class="moves" id="moves"></div>
+      <div class="row">
+        <button class="btn icon" id="firstBtn" title="Start (Home / ↑)">⏮</button>
+        <button class="btn icon" id="prevBtn" title="Back (←)">←</button>
+        <button class="btn icon" id="nextBtn" title="Forward (→)">→</button>
+        <button class="btn icon" id="lastBtn" title="End (End / ↓)">⏭</button>
+        <span class="spacer"></span>
+        <button class="btn" id="reviewBtn" title="Evaluate every move of this game">Review game</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Position</h3>
+      <div class="row">
+        <span class="label">To move</span>
+        <div class="seg" id="turnSeg"><button data-v="w">White</button><button data-v="b">Black</button></div>
+        <span class="spacer"></span>
+        <button class="btn icon" id="undoBtn" title="Undo (Ctrl+Z)">↶</button>
+        <button class="btn icon" id="redoBtn" title="Redo (Ctrl+Y)">↷</button>
+      </div>
+      <div class="row" style="align-items:flex-start">
+        <span class="label">Castling</span>
+        <div class="checks" id="castle">
+          <label><input type="checkbox" data-c="K">White O-O</label>
+          <label><input type="checkbox" data-c="Q">White O-O-O</label>
+          <label><input type="checkbox" data-c="k">Black O-O</label>
+          <label><input type="checkbox" data-c="q">Black O-O-O</label>
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn" id="resetBtn" title="Start position (R)">Start position</button>
+        <button class="btn" id="clearBtn" title="Empty board (C)">Empty board</button>
+        <span class="spacer"></span>
+        <button class="btn" id="flipBtn" title="Flip board (F)">Flip</button>
+      </div>
+      <div class="fen">
+        <input id="fenIn" spellcheck="false" aria-label="FEN" title="Paste a FEN and press Enter">
+        <button class="btn" id="copyFenBtn" title="Copy FEN">Copy</button>
+      </div>
+      <div class="row">
+        <button class="btn" id="pgnBtn" title="Paste a PGN to load a whole game">Load PGN</button>
+        <button class="btn" id="copyPgnBtn" title="Copy this game as PGN">Copy PGN</button>
+      </div>
+      <textarea class="pgn" id="pgnIn" hidden placeholder="Paste a PGN, then press Load. You can step through every move."></textarea>
+    </section>
+
+    <section class="card">
+      <h3>Engine</h3>
+      <div class="row">
+        <span class="label">Think</span>
+        <div class="seg" id="timeSeg">
+          <button data-v="1000">1s</button><button data-v="3000">3s</button><button data-v="5000">5s</button>
+          <button data-v="10000">10s</button><button data-v="0" title="Think until you press Enter">∞</button>
+        </div>
+        <span class="spacer"></span>
+        <label style="display:flex;gap:6px;align-items:center;cursor:pointer" title="Analyse whenever the position changes">
+          <input type="checkbox" id="autoChk"> Auto
+        </label>
+      </div>
+      <div class="row">
+        <span class="label">Lines</span>
+        <div class="seg" id="pvSeg" title="More lines show alternatives but search the best move less deeply">
+          <button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="5">5</button>
+        </div>
+      </div>
+      <div class="row">
+        <span class="label">Threads</span>
+        <input type="range" id="thrIn" min="1" max="1" style="flex:1">
+        <span id="thrOut" style="font:12px var(--mono);min-width:22px;text-align:right"></span>
+      </div>
+      <div class="row">
+        <span class="label">Memory</span>
+        <div class="seg" id="hashSeg"><button data-v="256">256 MB</button><button data-v="1024">1 GB</button><button data-v="2048">2 GB</button><button data-v="4096">4 GB</button></div>
+      </div>
+      <div class="row">
+        <span class="label">Review</span>
+        <div class="seg" id="reviewSeg" title="Thinking time per position during game review">
+          <button data-v="300">0.3s</button><button data-v="1000">1s</button><button data-v="3000">3s</button>
+        </div>
+        <span class="note">per move</span>
+      </div>
+      <div class="note" id="tbNote"></div>
+      <details>
+        <summary>Controls &amp; shortcuts</summary>
+        <div class="keys">
+          Drag or click to move. Before any move is played, dragging places pieces anywhere; afterwards
+          <kbd>Alt</kbd>+drag does. Drag off the board or right-click to delete. Click a tray piece to stamp it on many squares.
+          Click any move inside a line to play the line up to it.<br>
+          <kbd>Enter</kbd> calculate · <kbd>Space</kbd> play best · <kbd>←</kbd>/<kbd>→</kbd> step · <kbd>Home</kbd>/<kbd>End</kbd> jump ·
+          <kbd>F</kbd> flip · <kbd>R</kbd> start position · <kbd>C</kbd> empty · <kbd>T</kbd> switch side ·
+          <kbd>Ctrl</kbd>+<kbd>Z</kbd>/<kbd>Y</kbd> undo/redo · <kbd>Ctrl</kbd>+<kbd>V</kbd> paste FEN/PGN · <kbd>Esc</kbd> cancel · <kbd>F11</kbd> full screen
+        </div>
+      </details>
+    </section>
+  </div>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
