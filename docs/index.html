@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next Move: free chess analysis app for Windows with Stockfish 19</title>
+<meta name="description" content="Free Windows app that finds the best move in any chess position. Stockfish 19 on every CPU core, Syzygy endgame tablebases and full game review.">
+<link rel="canonical" href="https://next-move-gray.vercel.app/">
+<meta name="theme-color" content="#131416">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Next Move">
+<meta property="og:title" content="Next Move: free chess analysis for Windows">
+<meta property="og:description" content="The best move in any position, from Stockfish 19 on every core of your PC. Free and open source.">
+<meta property="og:url" content="https://next-move-gray.vercel.app/">
+<meta property="og:image" content="https://next-move-gray.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Next Move showing the best move as an amber arrow on a chess board">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<script>document.documentElement.classList.add('js')</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Next Move",
+  "description": "Free Windows app that finds the best move in any chess position, with Stockfish 19 on every CPU core, Syzygy endgame tablebases and full game review.",
+  "url": "https://next-move-gray.vercel.app/",
+  "applicationCategory": "GameApplication",
+  "applicationSubCategory": "Chess analysis",
+  "operatingSystem": "Windows 10, Windows 11",
+  "softwareVersion": "1.0.0",
+  "fileSize": "103MB",
+  "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+  "downloadUrl": "https://github.com/Kukzze/next-move/releases/download/v1.0.0/Next-Move-1.0.0-windows-x64.exe",
+  "screenshot": "https://next-move-gray.vercel.app/screenshot.png",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "author": { "@type": "Person", "name": "kukzze", "url": "https://github.com/Kukzze", "sameAs": ["https://github.com/Kukzze", "https://www.instagram.com/kukzze/"] }
+}
+</script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<a class="skip" href="#positions">Skip to the positions</a>
+
+<header class="top">
+  <a class="brand" href="#top" aria-label="Next Move, back to top"><img src="favicon-32.png" alt="" width="24" height="24"><span>Next Move</span></a>
+  <nav aria-label="Main">
+    <a href="#positions">Positions</a>
+    <a href="#features">Features</a>
+    <a href="#install">Install</a>
+    <a href="https://github.com/Kukzze/next-move">GitHub</a>
+  </nav>
+  <a class="btn btn-small" href="https://github.com/Kukzze/next-move/releases/latest">Download</a>
+</header>
+
+<main id="top">
+<div class="split">
+
+  <aside class="stage" aria-label="Next Move analysis, recorded output">
+    <div class="app" data-ui data-app>
+<!--app:start-->
+    <div class="app-board">
+      <div class="evalbar" aria-hidden="true"><div class="evalfill" style="height:49.5%"></div></div>
+      <div class="board">
+        <div class="sqs"><div class="sq l"><span class="coord rank">8</span></div><div class="sq d"></div><div class="sq l"></div><div class="sq d"></div><div class="sq l"></div><div class="sq d"></div><div class="sq l"></div><div class="sq d"></div><div class="sq d"><span class="coord rank">7</span></div><div class="sq l"></div><div class="sq d"></div><div class="sq l"></div><div class="sq d last"></div><div class="sq l"></div><div class="sq d"></div><div class="sq l"></div><div class="sq l"><span class="coord rank">6</span></div><div class="sq d"></div><div class="sq l"></div><div class="sq d last"></div><div class="sq l"></div><div class="sq d"></div><div class="sq l"></div><div class="sq d"></div><div class="sq d"><span class="coord rank">5</span></div><div class="sq l"></div><div class="sq d"></div><div class="sq l"></div><div class="sq d"></div><div class="sq l"></div><div class="sq d"></div><div class="sq l"></div><div class="sq l"><span class="coord rank">4</span></div><div class="sq d"></div><div class="sq l"></div><div class="sq d"></div><div class="sq l"></div><div class="sq d"></div><div class="sq l"></div><div class="sq d"></div><div class="sq d"><span class="coord rank">3</span></div><div class="sq l"></div><div class="sq d"></div><div class="sq l"></div><div class="sq d"></div><div class="sq l"></div><div class="sq d"></div><div class="sq l"></div><div class="sq l"><span class="coord rank">2</span></div><div class="sq d"></div><div class="sq l"></div><div class="sq d"></div><div class="sq l"></div><div class="sq d"></div><div class="sq l"></div><div class="sq d"></div><div class="sq d"><span class="coord rank">1</span><span class="coord file">a</span></div><div class="sq l"><span class="coord file">b</span></div><div class="sq d"><span class="coord file">c</span></div><div class="sq l"><span class="coord file">d</span></div><div class="sq d"><span class="coord file">e</span></div><div class="sq l"><span class="coord file">f</span></div><div class="sq d"><span class="coord file">g</span></div><div class="sq l"><span class="coord file">h</span></div></div>
+        <div class="pcs"><img class="pc" src="pieces/bB.svg" alt="" data-sq="a8" data-code="bB" style="--x:0;--y:0"><img class="pc" src="pieces/bR.svg" alt="" data-sq="d8" data-code="bR" style="--x:3;--y:0"><img class="pc" src="pieces/bR.svg" alt="" data-sq="h8" data-code="bR" style="--x:7;--y:0"><img class="pc" src="pieces/bK.svg" alt="" data-sq="a7" data-code="bK" style="--x:0;--y:1"><img class="pc" src="pieces/bP.svg" alt="" data-sq="f7" data-code="bP" style="--x:5;--y:1"><img class="pc" src="pieces/bP.svg" alt="" data-sq="h7" data-code="bP" style="--x:7;--y:1"><img class="pc" src="pieces/bP.svg" alt="" data-sq="a6" data-code="bP" style="--x:0;--y:2"><img class="pc" src="pieces/bQ.svg" alt="" data-sq="d6" data-code="bQ" style="--x:3;--y:2"><img class="pc" src="pieces/bN.svg" alt="" data-sq="f6" data-code="bN" style="--x:5;--y:2"><img class="pc" src="pieces/bP.svg" alt="" data-sq="g6" data-code="bP" style="--x:6;--y:2"><img class="pc" src="pieces/wN.svg" alt="" data-sq="a5" data-code="wN" style="--x:0;--y:3"><img class="pc" src="pieces/bP.svg" alt="" data-sq="b5" data-code="bP" style="--x:1;--y:3"><img class="pc" src="pieces/bP.svg" alt="" data-sq="c5" data-code="bP" style="--x:2;--y:3"><img class="pc" src="pieces/wP.svg" alt="" data-sq="d5" data-code="wP" style="--x:3;--y:3"><img class="pc" src="pieces/bP.svg" alt="" data-sq="d4" data-code="bP" style="--x:3;--y:4"><img class="pc" src="pieces/wQ.svg" alt="" data-sq="f4" data-code="wQ" style="--x:5;--y:4"><img class="pc" src="pieces/wP.svg" alt="" data-sq="a3" data-code="wP" style="--x:0;--y:5"><img class="pc" src="pieces/wP.svg" alt="" data-sq="f3" data-code="wP" style="--x:5;--y:5"><img class="pc" src="pieces/wP.svg" alt="" data-sq="g3" data-code="wP" style="--x:6;--y:5"><img class="pc" src="pieces/wB.svg" alt="" data-sq="h3" data-code="wB" style="--x:7;--y:5"><img class="pc" src="pieces/wP.svg" alt="" data-sq="b2" data-code="wP" style="--x:1;--y:6"><img class="pc" src="pieces/wP.svg" alt="" data-sq="c2" data-code="wP" style="--x:2;--y:6"><img class="pc" src="pieces/wP.svg" alt="" data-sq="h2" data-code="wP" style="--x:7;--y:6"><img class="pc" src="pieces/wK.svg" alt="" data-sq="b1" data-code="wK" style="--x:1;--y:7"><img class="pc" src="pieces/wR.svg" alt="" data-sq="d1" data-code="wR" style="--x:3;--y:7"><img class="pc" src="pieces/wR.svg" alt="" data-sq="e1" data-code="wR" style="--x:4;--y:7"></div>
+        <svg class="arrows" viewBox="0 0 8 8" aria-hidden="true"><g opacity="0.9"><line x1="3.500" y1="7.500" x2="3.500" y2="4.920" stroke="#d8a24a" stroke-width="0.17" stroke-linecap="round"/><polygon points="3.500,4.500 3.772,4.920 3.228,4.920" fill="#d8a24a"/></g></svg>
+      </div>
+    </div>
+    <div class="app-panel"><div class="panel-body"><div class="card hero-row">
+      <div class="pbox"><img src="pieces/wR.svg" alt="rook"></div>
+      <div class="mvwrap"><div class="mv">Rxd4</div><div class="sub">Best for White, then Kb6</div></div>
+      <div class="score">−0.05</div>
+    </div>
+    <div class="wdl"><div class="wdlbar"><i class="w" style="width:0.7%"></i><i class="d" style="width:98.3%"></i><i class="b" style="width:1%"></i></div>
+      <div class="wdltext">White 1%  Draw 98%  Black 1%</div></div>
+    <ol class="lines"><li><span class="ls">−0.05</span><span class="lm">24. Rxd4 Kb6 25. b4 Qxf4 26. Rxf4 Nxd5 27. Rxf7 cxb4</span></li></ol>
+    <div class="stats"><span>depth 32/66</span><span>54M nodes</span><span>18M/s</span><span>3.0s</span><span>6641 TB hits</span></div></div>
+      <div class="eng">Stockfish 19 <span>24 threads</span> <span>1 GB hash</span></div>
+    </div>
+<!--app:end-->
+    </div>
+  </aside>
+
+  <div class="read">
+
+    <section class="hero" aria-labelledby="title">
+      <h1 id="title" class="wordmark">next move</h1>
+      <p class="lead">The best move in any position, from Stockfish&nbsp;19 on every core of your PC.</p>
+      <div class="cta">
+        <a class="btn" href="https://github.com/Kukzze/next-move/releases/latest">Download for Windows</a>
+        <p class="note">Free and open source. 103&nbsp;MB, Windows 10 and 11.</p>
+      </div>
+      <div class="app mirror" data-ui data-app aria-hidden="true"></div>
+    </section>
+
+    <section id="positions" class="block" aria-labelledby="positions-h">
+      <h2 id="positions-h">Pick a position</h2>
+      <p>Every number on the board is real output from Next Move, recorded on a 24-thread Core Ultra&nbsp;9 with its default 1&nbsp;GB of hash. Choose a position and the board shows what the engine found.</p>
+      <div class="picker" role="group" aria-label="Position">
+        <button type="button" class="pick" data-pos="kasparov" aria-pressed="true">Kasparov, 1999</button>
+        <button type="button" class="pick" data-pos="fischer" aria-pressed="false">Fischer, 1956</button>
+        <button type="button" class="pick" data-pos="lucena" aria-pressed="false">The Lucena</button>
+        <button type="button" class="pick" data-pos="start" aria-pressed="false">Move one</button>
+      </div>
+      <p class="caption" data-caption aria-live="polite">Kasparov v Topalov, Wijk aan Zee. White to play move 24, and Stockfish agrees with Kasparov: Rxd4, the rook sacrifice that starts one of the most famous attacks ever played.</p>
+      <div class="app mirror" data-ui data-app aria-hidden="true"></div>
+    </section>
+
+    <section id="features" class="block" aria-labelledby="features-h">
+      <h2 id="features-h">Features</h2>
+
+      <div class="feat" data-reveal>
+        <h3>Up to five lines at once</h3>
+        <p>One line gives the deepest search. Ask for three or five and Stockfish keeps that many candidates alive, each a few plies shallower than the single best line would be.</p>
+        <div class="seg" role="group" aria-label="Lines">
+          <button type="button" data-lines="1" aria-pressed="true">1 line</button>
+          <button type="button" data-lines="3" aria-pressed="false">3 lines</button>
+          <button type="button" data-lines="5" aria-pressed="false">5 lines</button>
+        </div>
+        <p class="readout" data-readout aria-live="polite"></p>
+      </div>
+
+      <div class="feat" data-reveal>
+        <h3>More time, deeper search</h3>
+        <p>Three seconds is the default. Give it ten, or let it think until you press Esc, and watch the depth climb.</p>
+        <div class="seg" role="group" aria-label="Thinking time">
+          <button type="button" data-time="1000" aria-pressed="false">1 s</button>
+          <button type="button" data-time="3000" aria-pressed="true">3 s</button>
+          <button type="button" data-time="5000" aria-pressed="false">5 s</button>
+          <button type="button" data-time="10000" aria-pressed="false">10 s</button>
+        </div>
+        <p class="readout" data-readout aria-live="polite"></p>
+      </div>
+
+      <div class="feat" data-reveal>
+        <h3>Either side of the board</h3>
+        <p>Press F to flip. Scores always read from White’s side, so a plus sign means the same thing whichever way up you sit.</p>
+        <div class="seg" role="group" aria-label="Board orientation">
+          <button type="button" data-flip="false" aria-pressed="true">White below</button>
+          <button type="button" data-flip="true" aria-pressed="false">Black below</button>
+        </div>
+      </div>
+
+      <div class="feat" data-reveal>
+        <h3>Endgames solved, not guessed</h3>
+        <p>With five pieces or fewer on the board, the Syzygy tablebases replace the estimate with the exact result. Try the Lucena with them switched off and Stockfish is left guessing at a win it cannot yet see.</p>
+        <div class="seg" role="group" aria-label="Endgame tablebases">
+          <button type="button" data-tb="false" aria-pressed="false">Tablebases off</button>
+          <button type="button" data-tb="true" aria-pressed="true">Tablebases on</button>
+        </div>
+        <p class="readout" data-readout aria-live="polite"></p>
+      </div>
+
+      <div class="feat feat-review" data-reveal>
+        <h3>Every game reviewed</h3>
+        <p>Paste a PGN, press Review game, and every move is scored with the lichess accuracy formulas. Here is the one Fischer played at thirteen, reviewed at one second a move.</p>
+        <div class="review" data-ui>
+<!--review:start-->
+    <div class="rv-head"><span>Byrne v Fischer, New York 1956</span><span>accuracy</span></div>
+          <div class="acc"><span class="acc-name">White</span><strong>92.2%</strong><span class="acc-n"><i class="c-i">2 inaccuracies</i> <i class="c-m">1 mistake</i> <i class="c-b">1 blunder</i></span></div><div class="acc"><span class="acc-name">Black</span><strong>97.3%</strong><span class="acc-n"><i class="c-i">2 inaccuracies</i> <i class="c-m">0 mistakes</i> <i class="c-b">0 blunders</i></span></div>
+          <svg class="graph" viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true"><rect width="400" height="96" fill="#0c0d0e"/><path d="M0,96 L0.0,46.4 L4.9,45.7 L9.8,46.0 L14.6,45.9 L19.5,44.9 L24.4,45.9 L29.3,43.2 L34.1,46.3 L39.0,43.7 L43.9,47.5 L48.8,47.5 L53.7,49.1 L58.5,47.1 L63.4,48.0 L68.3,48.0 L73.2,48.0 L78.0,41.3 L82.9,43.0 L87.8,40.6 L92.7,46.4 L97.6,46.8 L102.4,72.9 L107.3,73.2 L112.2,74.9 L117.1,73.8 L122.0,73.1 L126.8,74.5 L131.7,79.6 L136.6,73.2 L141.5,75.1 L146.3,75.5 L151.2,77.2 L156.1,79.3 L161.0,79.2 L165.9,79.3 L170.7,91.0 L175.6,91.2 L180.5,91.3 L185.4,91.3 L190.2,91.5 L195.1,91.5 L200.0,91.5 L204.9,91.6 L209.8,91.7 L214.6,91.7 L219.5,91.7 L224.4,91.6 L229.3,91.7 L234.1,90.4 L239.0,92.2 L243.9,92.4 L248.8,92.7 L253.7,92.6 L258.5,93.0 L263.4,93.2 L268.3,93.5 L273.2,93.3 L278.0,93.6 L282.9,93.6 L287.8,93.6 L292.7,93.6 L297.6,93.6 L302.4,93.0 L307.3,93.6 L312.2,93.4 L317.1,93.6 L322.0,93.6 L326.8,93.6 L331.7,96.0 L336.6,96.0 L341.5,96.0 L346.3,96.0 L351.2,96.0 L356.1,96.0 L361.0,96.0 L365.9,96.0 L370.7,96.0 L375.6,96.0 L380.5,96.0 L385.4,96.0 L390.2,96.0 L395.1,96.0 L400.0,96.0 L400,96 Z" fill="#efebe2"/><line x1="0" y1="48" x2="400" y2="48" stroke="#d8a24a" stroke-width="1" vector-effect="non-scaling-stroke" opacity=".5"/><circle cx="78.0" cy="41.3" r="3.2" fill="#d6c25a"/><circle cx="92.7" cy="46.4" r="3.2" fill="#d6c25a"/><circle cx="102.4" cy="72.9" r="3.2" fill="#d9705f"/><circle cx="131.7" cy="79.6" r="3.2" fill="#d6c25a"/><circle cx="136.6" cy="73.2" r="3.2" fill="#d6c25a"/><circle cx="170.7" cy="91.0" r="3.2" fill="#e0964f"/><line class="cursor" x1="0" y1="0" x2="0" y2="96" stroke="#d8a24a" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>
+          <div class="rv-move" data-rv-move aria-live="polite"></div>
+<!--review:end-->
+        </div>
+        <label class="scrub-label" for="scrub">Step through the game</label>
+        <input id="scrub" class="scrub" type="range" min="0" max="82" value="34" step="1">
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<section class="speed" aria-labelledby="speed-h">
+  <div class="speed-text">
+    <h2 id="speed-h">Native speed</h2>
+    <p>Next Move runs the real Stockfish&nbsp;19 build, not a copy squeezed into a browser tab. It takes every thread you have at below-normal priority, so the rest of the PC stays quick while it searches.</p>
+  </div>
+  <figure class="speed-pic">
+    <img src="screenshot.png" width="1408" height="1382" loading="lazy" alt="Next Move analysing move 24 of Kasparov v Topalov with three engine lines and the review graph">
+    <div class="tile tile-a" data-reveal><strong data-count="18">18M</strong><span>positions a second in the Kasparov position, on 24 threads</span></div>
+    <div class="tile tile-b" data-reveal><strong data-count="32">32</strong><span>plies deep after the default three seconds</span></div>
+  </figure>
+</section>
+
+<section id="install" class="install" aria-labelledby="install-h">
+  <div class="install-text">
+    <h2 id="install-h">Up and running</h2>
+    <p>One file, no installer and no account. Nothing it does goes over the network.</p>
+  </div>
+  <div class="slip" data-reveal>
+    <h3>Download</h3>
+    <ol>
+      <li><span>Get the app</span><span>Next-Move-1.0.0-windows-x64.exe from the latest release, 103&nbsp;MB.</span></li>
+      <li><span>First launch</span><span>SmartScreen may say “Windows protected your PC”. Choose More info, then Run anyway.</span></li>
+    </ol>
+    <h3>First run</h3>
+    <ol>
+      <li><span>Set a position</span><span>Drag pieces from the trays, or paste a FEN or PGN with Ctrl+V.</span></li>
+      <li><span>Read the answer</span><span>The best move appears as an amber arrow with its score and the reply it expects.</span></li>
+    </ol>
+    <h3>Later, if you want</h3>
+    <ol>
+      <li><span>Tablebases</span><span>Run scripts\fetch-tablebases.ps1 once for the 5-piece Syzygy tables, about 940&nbsp;MB.</span></li>
+      <li class="inv"><span>Space</span><span>Plays the best move on the board.</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="faq" aria-labelledby="faq-h">
+  <h2 id="faq-h">Questions</h2>
+  <div class="faq-body">
+    <p><strong>Is it really free?</strong> Yes. No account, no ads, no trial. The source is on GitHub under the GPL, the same licence as Stockfish.</p>
+    <p><strong>Does it need the internet?</strong> No. The engine is built into the executable and the app makes no network requests. Only the optional tablebase script downloads anything.</p>
+    <p><strong>Which engine is it?</strong> The official Stockfish&nbsp;19 release, checked against its published checksum before it is built in. It runs as a native Windows process, not WebAssembly.</p>
+    <p><strong>How strong is it?</strong> As strong as Stockfish on your hardware, which is far beyond any human player. More threads, more hash and more time all add depth.</p>
+    <p><strong>Can I use it during online games?</strong> No. Using an engine while you play breaks the rules of every chess site. Next Move is for studying positions and reviewing games once they are finished.</p>
+    <p><strong>Is there a Mac or Linux version?</strong> Not yet. It is built and tested on Windows 10 and 11 only.</p>
+    <p><strong>Why does Windows warn me?</strong> The executable is not code-signed, so SmartScreen does not know the publisher. Choose More info, then Run anyway, or build it yourself from the source.</p>
+    <p><strong>How do I review my own games?</strong> Copy the PGN from lichess or chess.com, press Ctrl+V in Next Move, then Review game. Marks appear in the move list as the engine goes.</p>
+    <p><strong>Where are my games kept?</strong> On your PC. The current game, its review marks, your settings and the window position are saved between sessions and never leave the machine.</p>
+    <p><strong>How much memory does it use?</strong> The hash defaults to 1&nbsp;GB and can be set from 256&nbsp;MB to 4&nbsp;GB. Stockfish uses that much on top of the app itself.</p>
+  </div>
+</section>
+</main>
+
+<footer class="foot" aria-labelledby="foot-h">
+  <div class="foot-pic">
+    <img src="board-start.png" width="896" height="896" loading="lazy" alt="The starting position in Next Move, with an amber arrow from d2 to d4">
+  </div>
+  <div class="foot-menu">
+    <h2 id="foot-h">Next Move</h2>
+    <nav aria-label="Project">
+      <a href="https://github.com/Kukzze/next-move/releases/latest">Download</a>
+      <a href="https://github.com/Kukzze/next-move">Source code</a>
+      <a href="https://github.com/Kukzze/next-move/releases">Releases</a>
+      <a href="https://github.com/Kukzze/next-move/issues">Report a problem</a>
+      <a href="https://github.com/Kukzze/next-move/blob/main/LICENSE">Licence</a>
+    </nav>
+    <p class="by">Made by <a href="https://github.com/Kukzze">@kukzze</a>, also on <a href="https://www.instagram.com/kukzze/">Instagram</a>.</p>
+    <p class="credits">Stockfish&nbsp;19 by the Stockfish developers, GPL-3.0. chess.js by Jeff Hlywa. Pieces by Colin M.L. Burnett. Endgame tables through the lichess.org mirror.</p>
+    <p class="credits">Next Move is free software under the GNU GPL v3. © 2026 kukzze.</p>
+  </div>
+</footer>
+</body>
+</html>
