@@ -7,7 +7,7 @@
 <p align="center">
   A chess analysis app for Windows. Set up a position, get the best move.<br>
   Stockfish 19 running natively on every core, Syzygy endgame tablebases and full game review.<br>
-  <a href="https://next-move-gray.vercel.app/"><b>Website</b></a> · <a href="https://github.com/Kukzze/next-move/releases/latest"><b>Download</b></a>
+  <a href="https://next-move-gray.vercel.app/"><b>Website</b></a> · <a href="https://github.com/Kukzze/next-move/releases/latest"><b>Download</b></a> · <a href="https://kodawa.dev/projects/nextmove"><b>Case study on kodawa.dev</b></a>
 </p>
 
 <p align="center">
