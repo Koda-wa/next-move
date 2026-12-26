@@ -107,3 +107,42 @@ test('a missed forced mate keeps its per move accuracy', () => {
   assert.equal(marks[0].accuracy, moveAccuracy(100, winPercent({ cp: 1000 })));
   assert.equal(Math.round(sides.w.accuracy), 100);
 });
+
+// White-POV scores from the mover's side, so each case below is checked for both colours.
+function judgeFor(mover, before, after, best = null) {
+  const sign = mover === 'w' ? 1 : -1;
+  const whitePov = ({ cp, mate }) => (cp != null ? { cp: sign * cp } : { mate: sign * mate });
+  const positions = [
+    { turn: mover, eval: { score: whitePov(before), best } },
+    { turn: mover === 'w' ? 'b' : 'w', eval: { score: whitePov(after), best: null } },
+  ];
+  return judgeLine(positions, [{ uci: 'a2a3' }]);
+}
+
+const mateCases = [
+  ['lost mate, more than 9.99 ahead', { mate: 1 }, { cp: 1000 }, 'inaccuracy'],
+  ['lost mate, exactly 9.99 ahead', { mate: 3 }, { cp: 999 }, 'mistake'],
+  ['lost mate, more than 7.00 ahead', { mate: 3 }, { cp: 701 }, 'mistake'],
+  ['lost mate, exactly 7.00 ahead', { mate: 3 }, { cp: 700 }, 'blunder'],
+  ['lost mate, now being mated', { mate: 3 }, { mate: -2 }, 'blunder'],
+  ['walked into mate, more than 9.99 behind', { cp: -1000 }, { mate: -4 }, 'inaccuracy'],
+  ['walked into mate, exactly 9.99 behind', { cp: -999 }, { mate: -4 }, 'mistake'],
+  ['walked into mate, more than 7.00 behind', { cp: -701 }, { mate: -4 }, 'mistake'],
+  ['walked into mate, exactly 7.00 behind', { cp: -700 }, { mate: -4 }, 'blunder'],
+  ['walked into mate from a level position', { cp: 0 }, { mate: -4 }, 'blunder'],
+  ['mate kept but longer', { mate: 2 }, { mate: 9 }, 'good'],
+  ['mated either way', { mate: -9 }, { mate: -1 }, 'good'],
+  ['mate found', { cp: 500 }, { mate: 5 }, 'good'],
+  ['mate escaped', { mate: -3 }, { cp: -900 }, 'good'],
+];
+
+for (const mover of ['w', 'b']) {
+  test(`forced mates lost or walked into (${mover} to move)`, () => {
+    for (const [name, before, after, cls] of mateCases) {
+      const { marks, sides } = judgeFor(mover, before, after);
+      assert.equal(marks[0].cls, cls, name);
+      if (cls !== 'good') assert.equal(sides[mover][cls], 1, name);
+    }
+    assert.equal(judgeFor(mover, { mate: 1 }, { cp: 900 }, 'a2a3').marks[0].cls, 'best');
+  });
+}

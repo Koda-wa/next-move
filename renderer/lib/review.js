@@ -32,6 +32,25 @@ export function classify(loss, isBest) {
   return 'good';
 }
 
+// Lichess judges a forced mate that was lost or walked into by the centipawns around it,
+// because the winning chances barely move in a position that is already decided.
+const MATE_INACCURACY_ABOVE = 999;
+const MATE_MISTAKE_ABOVE = 700;
+
+/**
+ * The judgement of a move that lost a forced mate or walked into one, otherwise null.
+ * sign turns a White-POV score into the mover's; winBefore and winAfter are the mover's.
+ */
+function classifyMate({ sign, before, after, winBefore, winAfter }) {
+  let margin; // how far ahead the mover still is, or was already behind
+  if (winBefore === 100 && winAfter < 100) margin = after.mate == null ? sign * after.cp : -Infinity;
+  else if (before.mate == null && winAfter === 0) margin = -sign * before.cp;
+  else return null;
+  if (margin > MATE_INACCURACY_ABOVE) return 'inaccuracy';
+  if (margin > MATE_MISTAKE_ABOVE) return 'mistake';
+  return 'blunder';
+}
+
 // Game accuracy counts a forced mate as 10 pawns, where the evaluation is capped anyway.
 const MAX_GAME_WIN = winPercent({ cp: 1000 });
 const gameWin = score => Math.max(100 - MAX_GAME_WIN, Math.min(MAX_GAME_WIN, winPercent(score)));
@@ -88,7 +107,9 @@ export function judgeLine(positions, moves) {
     const winAfter = pov(winPercent(after.score));
     const loss = Math.max(0, winBefore - winAfter);
     const isBest = before.best != null && before.best === move.uci;
-    const cls = classify(loss, isBest);
+    const sign = mover === 'w' ? 1 : -1;
+    const mate = isBest ? null : classifyMate({ sign, before: before.score, after: after.score, winBefore, winAfter });
+    const cls = mate ?? classify(loss, isBest);
     const accuracy = moveAccuracy(winBefore, winAfter);
     marks[i] = { cls, loss, accuracy, best: before.best };
     judged[mover].push({ accuracy: moveAccuracy(pov(gameWins[i]), pov(gameWins[i + 1])), weight: weights[i] });
