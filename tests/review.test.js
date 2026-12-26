@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { winPercent, moveAccuracy, classify, gameAccuracy, judgeLine } from '../renderer/lib/review.js';
 
 test('win percent model', () => {
@@ -24,7 +25,8 @@ test('move accuracy and classification', () => {
   assert.equal(classify(10, false), 'mistake');
   assert.equal(classify(15, false), 'blunder');
   assert.equal(gameAccuracy([]), null);
-  assert.ok(gameAccuracy([100, 100, 10]) < gameAccuracy([100, 100, 100]));
+  const even = accuracies => gameAccuracy(accuracies.map(accuracy => ({ accuracy, weight: 1 })));
+  assert.ok(even([100, 100, 10]) < even([100, 100, 100]));
 });
 
 test('judging a line from both sides', () => {
@@ -60,4 +62,48 @@ test('checkmate delivered is not a mistake', () => {
   const { marks } = judgeLine(positions, [{ uci: 'd1h5' }]);
   assert.equal(marks[0].cls, 'best');
   assert.ok(marks[0].accuracy > 99);
+});
+
+// Evaluations and accuracies from the JSON export of lichess.org games (?evals=true&accuracy=true).
+const lichessGames = JSON.parse(readFileSync(new URL('./fixtures/lichess-accuracy.json', import.meta.url), 'utf8'));
+// The export has no evaluation of the start position, so this typical engine value stands in.
+const START_SCORE = { cp: 15 };
+// Known difference from lichess: Black in 6p6wZYne shows 60 where lichess shows 61.
+const OFF_BY_ONE = { '6p6wZYne': [0, -1] };
+
+function judgeExport(evals) {
+  // In the export, { mate: 0 } follows the mating move; even plies are White's moves.
+  const score = (e, i) => (e.mate === 0 ? { mate: 0, mated: i % 2 === 0 ? 'b' : 'w' } : e);
+  const scores = [START_SCORE, ...evals.map(score)];
+  const positions = scores.map((s, i) => ({ turn: i % 2 === 0 ? 'w' : 'b', eval: { score: s, best: null } }));
+  return judgeLine(positions, evals.map(() => ({ uci: '' })));
+}
+
+for (const [id, game] of Object.entries(lichessGames)) {
+  test(`game accuracy matches lichess: ${id}`, () => {
+    const { sides } = judgeExport(game.evals);
+    const expected = game.accuracy.map((a, side) => a + (OFF_BY_ONE[id]?.[side] ?? 0));
+    assert.deepEqual([Math.round(sides.w.accuracy), Math.round(sides.b.accuracy)], expected);
+  });
+}
+
+test('game accuracy of very short and partly evaluated lines', () => {
+  const at = (turn, cp) => ({ turn, eval: cp == null ? null : { score: { cp }, best: null } });
+  const one = judgeLine([at('b', 0), at('w', 0)], [{ uci: 'e7e5' }]);
+  assert.equal(Math.round(one.sides.b.accuracy), 100);
+  assert.equal(one.sides.w.accuracy, null);
+  const gap = judgeLine([at('w', 0), at('b', 0), at('w'), at('b', 0), at('w', 0)], Array(4).fill({ uci: '' }));
+  assert.deepEqual([gap.sides.w.moves, gap.sides.b.moves], [1, 1]);
+  assert.equal(Math.round(gap.sides.w.accuracy), 100);
+  assert.equal(Math.round(gap.sides.b.accuracy), 100);
+});
+
+test('a missed forced mate keeps its per move accuracy', () => {
+  const positions = [
+    { turn: 'w', eval: { score: { mate: 2 }, best: 'd1h5' } },
+    { turn: 'b', eval: { score: { cp: 1000 }, best: null } },
+  ];
+  const { marks, sides } = judgeLine(positions, [{ uci: 'a2a3' }]);
+  assert.equal(marks[0].accuracy, moveAccuracy(100, winPercent({ cp: 1000 })));
+  assert.equal(Math.round(sides.w.accuracy), 100);
 });

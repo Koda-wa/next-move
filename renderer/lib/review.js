@@ -32,12 +32,37 @@ export function classify(loss, isBest) {
   return 'good';
 }
 
-/** Mix of arithmetic and harmonic mean, so a single blunder pulls the result down. */
-export function gameAccuracy(accuracies) {
-  if (!accuracies.length) return null;
-  const mean = accuracies.reduce((a, b) => a + b, 0) / accuracies.length;
-  const harmonic = accuracies.length / accuracies.reduce((a, b) => a + 1 / Math.max(b, 1), 0);
-  return (mean + harmonic) / 2;
+// Game accuracy counts a forced mate as 10 pawns, where the evaluation is capped anyway.
+const MAX_GAME_WIN = winPercent({ cp: 1000 });
+const gameWin = score => Math.max(100 - MAX_GAME_WIN, Math.min(MAX_GAME_WIN, winPercent(score)));
+
+const sum = values => values.reduce((a, b) => a + b, 0);
+
+function standardDeviation(values) {
+  const mean = sum(values) / values.length;
+  return Math.sqrt(sum(values.map(v => (v - mean) ** 2)) / values.length);
+}
+
+/**
+ * Weight of every move: how much the winning chances vary in the sliding window around it.
+ * @param {(number|null)[]} wins win% of every position of the line, null when not evaluated
+ */
+function moveWeights(wins) {
+  const moves = wins.length - 1;
+  const size = Math.max(2, Math.min(8, Math.floor(moves / 10)));
+  return Array.from({ length: moves }, (_, i) => {
+    const start = Math.max(0, i - size + 2); // the first moves share the first window
+    const known = wins.slice(start, start + size).filter(w => w != null);
+    return Math.max(0.5, Math.min(12, standardDeviation(known)));
+  });
+}
+
+/** Average of the weighted mean and the harmonic mean, so a single blunder pulls the result down. */
+export function gameAccuracy(moves) {
+  if (!moves.length) return null;
+  const weighted = sum(moves.map(m => m.accuracy * m.weight)) / sum(moves.map(m => m.weight));
+  const harmonic = moves.length / sum(moves.map(m => 1 / Math.max(m.accuracy, 1)));
+  return (weighted + harmonic) / 2;
 }
 
 /**
@@ -49,8 +74,10 @@ export function gameAccuracy(accuracies) {
  */
 export function judgeLine(positions, moves) {
   const marks = moves.map(() => null);
-  const acc = { w: [], b: [] };
+  const judged = { w: [], b: [] };
   const counts = { w: { inaccuracy: 0, mistake: 0, blunder: 0 }, b: { inaccuracy: 0, mistake: 0, blunder: 0 } };
+  const gameWins = positions.map(p => (p.eval ? gameWin(p.eval.score) : null));
+  const weights = moveWeights(gameWins);
   moves.forEach((move, i) => {
     const before = positions[i]?.eval;
     const after = positions[i + 1]?.eval;
@@ -64,9 +91,9 @@ export function judgeLine(positions, moves) {
     const cls = classify(loss, isBest);
     const accuracy = moveAccuracy(winBefore, winAfter);
     marks[i] = { cls, loss, accuracy, best: before.best };
-    acc[mover].push(accuracy);
+    judged[mover].push({ accuracy: moveAccuracy(pov(gameWins[i]), pov(gameWins[i + 1])), weight: weights[i] });
     if (cls in counts[mover]) counts[mover][cls]++;
   });
-  const side = c => ({ accuracy: gameAccuracy(acc[c]), moves: acc[c].length, ...counts[c] });
+  const side = c => ({ accuracy: gameAccuracy(judged[c]), moves: judged[c].length, ...counts[c] });
   return { marks, sides: { w: side('w'), b: side('b') } };
 }
