@@ -156,3 +156,8 @@ test('games that differ only in annotations are told apart', () => {
   assert.notEqual(key('1. e4'), key('1. e4 $1'));
   assert.equal(key('1. e4 {a}'), key('1. e4 {a}'));
 });
+
+test('a result of several words does not count as a move', () => {
+  const { game, headers } = G.fromPgn('[Result "1/2 - 1/2"]\n\n{Intro} 1. e4 {hi} e5');
+  assert.equal(movetext(G.toPgn(game, headers)), '{Intro} 1. e4 {hi} e5 1/2 - 1/2');
+});

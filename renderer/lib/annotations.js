@@ -55,13 +55,13 @@ const wrap = text => text.replace(
 export function writeAnnotations(pgn, intro, moves) {
   const start = pgn.lastIndexOf('\n') + 1;
   const tokens = pgn.slice(start).split(' ').filter(Boolean);
-  const result = tokens.pop();
   const braced = comment => (comment ? [`{${comment}}`] : []);
   let ply = 0;
   const body = tokens.flatMap(token => {
-    if (token.endsWith('.')) return [token];
+    // After the last move comes the result, which can have several words, like "1/2 - 1/2".
+    if (ply === moves.length || token.endsWith('.')) return [token];
     const { nags = [], comment } = moves[ply++];
     return [token, ...nags, ...braced(comment)];
   });
-  return pgn.slice(0, start) + wrap([...braced(intro), ...body, result].join(' '));
+  return pgn.slice(0, start) + wrap([...braced(intro), ...body].join(' '));
 }
