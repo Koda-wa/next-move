@@ -55,6 +55,7 @@ const S = {
   boardKey: '',
   paletteKey: '',
   gameKey: '',
+  claim: { key: '', text: '' },
   scrolledPly: -1,
   scrolledLen: -1,
   altHintShown: false,
@@ -185,6 +186,21 @@ function inspect(fen) {
   const error = positionError(pos);
   const status = error ? null : gameStatus(fen);
   return { fen, pos, error, status, over: !!status?.over };
+}
+
+/** The draw that can be claimed after the moves up to the cursor, as status text, or ''. */
+function drawClaim(game) {
+  // Replaying a long game is too slow to repeat on every engine update.
+  const key = `${lineKey(game)}|${game.ply}`;
+  if (key !== S.claim.key) {
+    const played = game.moves.slice(0, game.ply).map(m => m.uci);
+    const { repetition, fiftyMoves } = gameStatus(game.start, played);
+    let text = '';
+    if (repetition) text = 'Threefold repetition. A draw can be claimed.';
+    else if (fiftyMoves) text = 'Fifty moves without a capture or pawn move. A draw can be claimed.';
+    S.claim = { key, text };
+  }
+  return S.claim.text;
 }
 
 function terminalEval(status) {
@@ -1077,6 +1093,8 @@ function renderStatus(info) {
   } else if (S.crashed.has(info.fen)) {
     text = 'The engine crashed on this position. Press Calculate to try again.';
     err = true;
+  } else if (drawClaim(S.game)) {
+    text = drawClaim(S.game);
   } else if (S.armed) {
     text = S.armed === 'x' ? 'Eraser: click pieces to remove them. Esc to stop.' : `Click squares to place a ${pieceName(S.armed)}. Esc to stop.`;
   }
