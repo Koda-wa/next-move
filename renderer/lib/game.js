@@ -1,11 +1,13 @@
 // A game is a start position, one line of moves, and a cursor (ply) into that line.
 // Games are immutable: every function returns a new object.
 import { Chess } from '../vendor/chess.js';
+import { readAnnotations, writeAnnotations } from './annotations.js';
 import { START_FEN, applyUci, normalizeFen, rightsOf } from './position.js';
 
 /**
- * @typedef {{ uci: string, san: string, fen: string, from: string, to: string }} Move
- * @typedef {{ start: string, moves: Move[], ply: number, wish: Record<string, boolean> }} Game
+ * @typedef {{ uci: string, san: string, fen: string, from: string, to: string, comment?: string, nags?: string[] }} Move
+ * @typedef {{ start: string, moves: Move[], ply: number, wish: Record<string, boolean>, comment?: string }} Game
+ * A game's `comment` is the one before its first move.
  * `wish` remembers the castling rights the user asked for while setting up a position,
  * so moving a king or rook away and back during setup does not lose them.
  */
@@ -19,6 +21,7 @@ export const currentFen = game => fenAt(game);
 /** The move that led to the given ply (null at the start). */
 export const moveAt = (game, ply = game.ply) => (ply > 0 ? game.moves[ply - 1] : null);
 export const lineKey = game => `${game.start}|${game.moves.map(m => m.uci).join(' ')}`;
+export const notesKey = game => JSON.stringify([game.comment, ...game.moves.map(m => [m.comment, m.nags])]);
 
 /** Plays a move at the cursor. Replaying the next move of the line keeps the rest of the line. */
 export function play(game, move) {
@@ -52,12 +55,14 @@ export function moveNumber(game, i) {
 
 /** Builds a game from PGN text (the cursor ends on the last move). Throws on invalid PGN. */
 export function fromPgn(text) {
+  const { text: bare, intro, notes } = readAnnotations(text);
   const chess = new Chess();
-  chess.loadPgn(text);
+  chess.loadPgn(bare);
   const history = chess.history({ verbose: true });
   const start = history.length ? history[0].before : chess.fen();
-  const moves = history.map(m => ({ uci: m.lan, san: m.san, fen: m.after, from: m.from, to: m.to }));
-  return { game: { ...newGame(start), moves, ply: moves.length }, headers: chess.getHeaders() };
+  const moves = history.map((m, i) => ({ uci: m.lan, san: m.san, fen: m.after, from: m.from, to: m.to, ...notes[i] }));
+  const game = { ...newGame(start), moves, ply: moves.length, ...(intro && { comment: intro }) };
+  return { game, headers: chess.getHeaders() };
 }
 
 /** Writes the whole line as PGN. */
@@ -70,7 +75,17 @@ export function toPgn(game, headers = {}) {
   }
   for (const [key, value] of Object.entries(headers)) chess.setHeader(key, value);
   for (const m of game.moves) chess.move({ from: m.from, to: m.to, promotion: m.uci[4] });
-  return chess.pgn({ maxWidth: 80 });
+  const annotated = game.comment || game.moves.some(m => m.comment || m.nags);
+  return annotated ? writeAnnotations(chess.pgn(), game.comment, game.moves) : chess.pgn({ maxWidth: 80 });
+}
+
+/** The annotations of stored data that are safe to write into a PGN. */
+function storedNotes({ comment, nags }) {
+  const notes = {};
+  if (typeof comment === 'string' && comment && !comment.includes('}')) notes.comment = comment;
+  const marks = Array.isArray(nags) ? nags.filter(n => /^\$\d+$/.test(n)) : [];
+  if (marks.length) notes.nags = marks;
+  return notes;
 }
 
 /**
@@ -82,11 +97,13 @@ export function sanitizeGame(data) {
   let start;
   try { start = normalizeFen(data.start); } catch { return null; }
   let game = newGame(start, data.wish && typeof data.wish === 'object' ? data.wish : undefined);
+  const { comment } = storedNotes(data);
+  if (comment) game = { ...game, comment };
   for (const m of data.moves) {
     if (!m || typeof m.uci !== 'string') break;
     const move = applyUci(currentFen(game), m.uci);
     if (!move) break;
-    game = play(game, move);
+    game = play(game, { ...move, ...storedNotes(m) });
   }
   const ply = Number.isInteger(data.ply) ? data.ply : game.moves.length;
   return goTo(game, ply);
