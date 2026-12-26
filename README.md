@@ -128,6 +128,10 @@ scripts/        engine and tablebase download scripts
 tests/          unit tests (node:test)
 ```
 
+## Contributing
+
+Pull requests are welcome. The interface runs in any browser with nothing but Node.js installed, and [CONTRIBUTING.md](CONTRIBUTING.md) shows how. [Good first issues](../../issues?q=is%3Aopen+label%3A%22good+first+issue%22) are a good place to start.
+
 ## Fair play
 
 Next Move is for studying positions and reviewing finished games. Using an engine during a game you are playing online breaks the rules of every chess site, and this app is not made for that.

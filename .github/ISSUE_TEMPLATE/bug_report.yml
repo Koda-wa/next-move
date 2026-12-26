@@ -1,0 +1,29 @@
+name: Bug report
+description: Something does not work as it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: position
+    attributes:
+      label: FEN or PGN
+      description: The position or game, if the bug depends on one.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The release number, or the commit if you built it yourself.
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Windows version, or the browser if you ran the interface on its own

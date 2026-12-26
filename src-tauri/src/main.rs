@@ -107,7 +107,13 @@ fn start_engine(app: &AppHandle) -> Result<(), String> {
         };
         let restarted = allowed && start_engine(&handle).is_ok();
         // 0 tells the UI a new engine is running; anything else means it is gone.
-        let status = if restarted { 0 } else if code == 0 { -1 } else { code };
+        let status = if restarted {
+            0
+        } else if code == 0 {
+            -1
+        } else {
+            code
+        };
         let _ = handle.emit("uci:exit", status);
     });
     Ok(())
@@ -123,14 +129,22 @@ fn uci_send(cmd: String, engine: State<Engine>) -> Result<(), String> {
     }
     let mut guard = engine.stdin.lock().unwrap();
     let stdin = guard.as_mut().ok_or("engine is not running")?;
-    writeln!(stdin, "{cmd}").and_then(|_| stdin.flush()).map_err(|e| e.to_string())
+    writeln!(stdin, "{cmd}")
+        .and_then(|_| stdin.flush())
+        .map_err(|e| e.to_string())
 }
 
 /// Core count and the Syzygy tablebase folder (created on first use) with its file count.
 #[tauri::command]
 fn engine_info(app: AppHandle) -> EngineInfo {
-    let cpus = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4);
-    let dir = app.path().app_local_data_dir().ok().map(|d| d.join("syzygy"));
+    let cpus = std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(4);
+    let dir = app
+        .path()
+        .app_local_data_dir()
+        .ok()
+        .map(|d| d.join("syzygy"));
     let syzygy_files = dir
         .as_ref()
         .and_then(|d| {
@@ -188,7 +202,11 @@ fn main() {
         }))
         .plugin(tauri_plugin_window_state::Builder::default().build())
         .manage(Engine::default())
-        .invoke_handler(tauri::generate_handler![uci_send, engine_info, toggle_fullscreen])
+        .invoke_handler(tauri::generate_handler![
+            uci_send,
+            engine_info,
+            toggle_fullscreen
+        ])
         .setup(|app| {
             if let Err(e) = start_engine(app.handle()) {
                 *app.state::<Engine>().error.lock().unwrap() = Some(e);
