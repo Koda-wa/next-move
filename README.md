@@ -7,12 +7,12 @@
 <p align="center">
   A chess analysis app for Windows. Set up a position, get the best move.<br>
   Stockfish 19 running natively on every core, Syzygy endgame tablebases and full game review.<br>
-  <a href="https://next-move-gray.vercel.app/"><b>Website</b></a> · <a href="https://github.com/Kukzze/next-move/releases/latest"><b>Download</b></a> · <a href="https://kodawa.dev/projects/nextmove"><b>Case study on kodawa.dev</b></a>
+  <a href="https://next-move-gray.vercel.app/"><b>Website</b></a> · <a href="https://github.com/Koda-wa/next-move/releases/latest"><b>Download</b></a> · <a href="https://kodawa.dev/projects/nextmove"><b>Case study on kodawa.dev</b></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/Kukzze/next-move/releases/latest"><img src="https://img.shields.io/github/v/release/Kukzze/next-move?style=flat-square&label=download&color=d8a24a&labelColor=1b1d20" alt="Latest release"></a>
-  <a href="https://github.com/Kukzze/next-move/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Kukzze/next-move/ci.yml?branch=main&style=flat-square&label=tests&labelColor=1b1d20" alt="Tests"></a>
+  <a href="https://github.com/Koda-wa/next-move/releases/latest"><img src="https://img.shields.io/github/v/release/Koda-wa/next-move?style=flat-square&label=download&color=d8a24a&labelColor=1b1d20" alt="Latest release"></a>
+  <a href="https://github.com/Koda-wa/next-move/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Koda-wa/next-move/ci.yml?branch=main&style=flat-square&label=tests&labelColor=1b1d20" alt="Tests"></a>
   <img src="https://img.shields.io/badge/windows-10%20%7C%2011-7f9471?style=flat-square&labelColor=1b1d20" alt="Windows 10 and 11">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-7f9471?style=flat-square&labelColor=1b1d20" alt="License: GPL-3.0"></a>
 </p>
@@ -53,7 +53,7 @@ On a Core Ultra 9 275HX (24 threads) it searches around 20 million positions per
 
 ## Download
 
-Get `Next-Move-1.0.0-windows-x64.exe` from the [latest release](https://github.com/Kukzze/next-move/releases/latest) and run it. You need 64-bit Windows 10 or 11 with the Microsoft Edge WebView2 Runtime, which Windows 11 and an up-to-date Windows 10 already have.
+Get `Next-Move-1.0.0-windows-x64.exe` from the [latest release](https://github.com/Koda-wa/next-move/releases/latest) and run it. You need 64-bit Windows 10 or 11 with the Microsoft Edge WebView2 Runtime, which Windows 11 and an up-to-date Windows 10 already have.
 
 The executable is not code-signed, so SmartScreen may show "Windows protected your PC" the first time. Click **More info**, then **Run anyway**. If you would rather not, build it yourself from source.
 
@@ -97,7 +97,7 @@ You need 64-bit Windows 10 or 11 with:
 - The Microsoft C++ Build Tools and WebView2, as listed in the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/)
 
 ```powershell
-git clone https://github.com/Kukzze/next-move.git
+git clone https://github.com/Koda-wa/next-move.git
 cd next-move
 npm install
 powershell -ExecutionPolicy Bypass -File scripts\fetch-engine.ps1

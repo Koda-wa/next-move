@@ -4,7 +4,7 @@ version = "1.0.0"
 description = "Chess analysis desktop app powered by native Stockfish 19"
 authors = ["kukzze"]
 license = "GPL-3.0-or-later"
-repository = "https://github.com/Kukzze/next-move"
+repository = "https://github.com/Koda-wa/next-move"
 edition = "2021"
 
 [build-dependencies]
