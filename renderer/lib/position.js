@@ -100,7 +100,7 @@ export const rightsOf = fen => parseFen(fen).castle;
 export function withPieces(pos, changes) {
   const board = pos.board.slice();
   for (const [sq, piece] of Object.entries(changes)) board[squareIndex(sq)] = piece;
-  return { ...pos, board, castle: { ...pos.castle }, ep: '-' };
+  return { ...pos, board, castle: { ...pos.castle }, ep: '-', half: 0 };
 }
 
 /** Material that cannot occur in a real game (Stockfish refuses such positions). */

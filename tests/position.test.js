@@ -46,6 +46,13 @@ test('withPieces copies and clears en passant', () => {
   assert.equal(toFen(next), 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 1');
 });
 
+test('editing pieces resets the fifty-move counter', () => {
+  const pos = parseFen('4k3/8/8/8/8/8/3R4/4K3 w - - 92 60');
+  const next = withPieces(pos, { d2: 'wQ' });
+  assert.equal(pos.half, 92, 'original untouched');
+  assert.equal(toFen(next), '4k3/8/8/8/8/8/3Q4/4K3 w - - 0 60');
+});
+
 test('material limits match what Stockfish accepts', () => {
   const seventeen = parseFen('rnbqkbnr/pppppppp/8/8/Q7/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
   assert.match(materialError(seventeen), /more than 16 pieces/);
