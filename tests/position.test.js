@@ -101,3 +101,29 @@ test('game status', () => {
   assert.equal(gameStatus('garbage').valid, false);
   assert.equal(kingSquare(parseFen(START_FEN), 'b'), 'e8');
 });
+
+const SHUFFLE = ['g1f3', 'g8f6', 'f3g1', 'f6g8'];
+
+test('threefold repetition needs the moves of the game', () => {
+  const twice = gameStatus(START_FEN, SHUFFLE);
+  assert.equal(twice.repetition, false);
+  const thrice = gameStatus(START_FEN, [...SHUFFLE, ...SHUFFLE]);
+  assert.equal(thrice.repetition, true);
+  assert.equal(thrice.turn, 'w');
+  assert.equal(thrice.over, false, 'a draw that has to be claimed does not end the game');
+  assert.equal(gameStatus(START_FEN, [...SHUFFLE, ...SHUFFLE, 'e2e4']).repetition, false);
+});
+
+test('fifty-move rule counts the halfmove clock of the start position', () => {
+  const fen = '4k3/8/8/8/8/8/4P3/R3K3 w - - 99 80';
+  assert.equal(gameStatus(fen).fiftyMoves, false);
+  assert.equal(gameStatus(fen, ['a1a2']).fiftyMoves, true);
+  assert.equal(gameStatus(fen, ['e2e4']).fiftyMoves, false, 'a pawn move resets the clock');
+  assert.equal(gameStatus(fen, ['a1a2']).over, false);
+});
+
+test('status after the moves is that of the reached position', () => {
+  const mated = gameStatus(START_FEN, ['f2f3', 'e7e5', 'g2g4', 'd8h4']);
+  assert.equal(mated.checkmate, true);
+  assert.equal(gameStatus('8/P6k/8/8/8/8/8/4K3 w - - 0 1', ['a7a8n']).insufficient, true);
+});

@@ -167,17 +167,25 @@ export function applyMove(fen, { from, to, promotion }) {
   }
 }
 
-export const applyUci = (fen, uci) => applyMove(fen, { from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+const uciMove = uci => ({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
 
-/** Checkmate / stalemate / check information for a valid FEN. */
-export function gameStatus(fen) {
+export const applyUci = (fen, uci) => applyMove(fen, uciMove(uci));
+
+/**
+ * Checkmate / stalemate / check and draw information for the position reached from a valid FEN.
+ * `moves` (legal UCI moves played from it) is the history that repetitions are counted in.
+ * Repetition and the fifty-move rule are draws to claim, so they do not set `over`.
+ */
+export function gameStatus(fen, moves = []) {
   let chess;
   try { chess = new Chess(fen); } catch { return { valid: false, over: false }; }
+  for (const uci of moves) chess.move(uciMove(uci));
   const checkmate = chess.isCheckmate();
   const stalemate = chess.isStalemate();
   return {
     valid: true, turn: chess.turn(), inCheck: chess.inCheck(), checkmate, stalemate,
-    insufficient: chess.isInsufficientMaterial(), over: checkmate || stalemate,
+    insufficient: chess.isInsufficientMaterial(), repetition: chess.isThreefoldRepetition(),
+    fiftyMoves: chess.isDrawByFiftyMoves(), over: checkmate || stalemate,
   };
 }
 
