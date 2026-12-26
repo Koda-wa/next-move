@@ -103,6 +103,11 @@ export function withPieces(pos, changes) {
   return { ...pos, board, castle: { ...pos.castle }, ep: '-', half: 0 };
 }
 
+/** Returns a position with a different side to move. */
+export function withTurn(pos, turn) {
+  return { ...pos, turn, ep: '-', half: 0 };
+}
+
 /** Material that cannot occur in a real game (Stockfish refuses such positions). */
 export function materialError(pos) {
   for (const color of ['w', 'b']) {

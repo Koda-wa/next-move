@@ -3,7 +3,7 @@ import { connectEngine, toggleFullscreen } from './bridge.js';
 import { UciEngine } from './lib/uci.js';
 import {
   START_FEN, EMPTY_FEN, RIGHTS, squareIndex, squareName, parseFen, toFen, normalizeFen, rightsOf,
-  withPieces, positionError, legalMoves, applyMove, applyUci, gameStatus, kingSquare, castleAllowed,
+  withPieces, withTurn, positionError, legalMoves, applyMove, applyUci, gameStatus, kingSquare, castleAllowed,
 } from './lib/position.js';
 import {
   newGame, currentFen, fenAt, moveAt, lineKey, play, playLine, goTo, moveNumber, fromPgn, toPgn, sanitizeGame,
@@ -474,7 +474,7 @@ function stamp(sq) {
 
 function setTurn(turn) {
   if (turnOf(currentFen(S.game)) === turn) return;
-  editPosition(pos => ({ ...pos, turn, ep: '-' }));
+  editPosition(pos => withTurn(pos, turn));
 }
 
 function setCastle(right, on) {
