@@ -90,3 +90,74 @@ test('castling wish survives in a new game', () => {
   assert.equal(g.wish.K, true);
   assert.equal(G.newGame(START_FEN).wish.q, true);
 });
+
+const movetext = pgn => pgn.slice(pgn.indexOf('\n\n') + 2).replace(/\n/g, ' ');
+const reload = game => G.fromPgn(G.toPgn(game)).game;
+
+test('comments, eval tags and NAGs of the main line survive Copy PGN', () => {
+  const { game } = G.fromPgn('1. e4 $1 $14 { [%eval 0.3] [%clk 0:03:00] } e5!? 2. Nf3 {Develops} *');
+  assert.equal(movetext(G.toPgn(game)), '1. e4 $1 $14 {[%eval 0.3] [%clk 0:03:00]} e5 $5 2. Nf3 {Develops} *');
+  assert.deepEqual(reload(game).moves, game.moves);
+});
+
+test('comments before the first move and several comments on one move are kept', () => {
+  const pgn = '{Intro} {More} 1. {Still intro} e4 { [%eval 0.2] } { Best by test } e5 * {The end}';
+  const { game } = G.fromPgn(pgn);
+  assert.equal(movetext(G.toPgn(game)), '{Intro More Still intro} 1. e4 {[%eval 0.2] Best by test} e5 {The end} *');
+});
+
+test('variations and their comments are left out', () => {
+  const { game } = G.fromPgn('1. e4 (1. d4 $2 {side} {again} (1. c4 ; deeper )\n) d5) {after} e5');
+  assert.equal(movetext(G.toPgn(game)), '1. e4 {after} e5 *');
+});
+
+test('special characters and line breaks in comments', () => {
+  const pgn = '[Event "{not} ; (a comment)"]\n\n1. e4 {two\nlines "q" (x) ; $3 1-0} e5 ; rest {of} line }\n2. Nf3';
+  const { game, headers } = G.fromPgn(pgn);
+  assert.equal(headers.Event, '{not} ; (a comment)');
+  assert.deepEqual(game.moves.map(m => m.comment), ['two lines "q" (x) ; $3 1-0', 'rest {of] line ]', undefined]);
+  assert.deepEqual(reload(game).moves, game.moves);
+});
+
+test('long comments are wrapped without changing them', () => {
+  const comment = `${'word  '.repeat(40)}${'x'.repeat(100)} end`;
+  const { game } = G.fromPgn(`1. e4 {${comment}} e5`);
+  const pgn = G.toPgn(game);
+  assert.ok(pgn.split('\n').every(line => line.length <= 80 || !line.trim().includes(' ')));
+  assert.equal(G.fromPgn(pgn).game.moves[0].comment, comment);
+});
+
+test('annotated game from a position with Black to move, castling written with zeros', () => {
+  const pgn = '[FEN "r3k3/8/8/8/8/8/8/4K2R b Kq - 0 7"]\n\n{Start} 7... 0-0-0 {long} 8. 0-0 $3';
+  const { game } = G.fromPgn(pgn);
+  assert.match(movetext(G.toPgn(game)), /^\{Start\} 7\. \.\.\. O-O-O \{long\} 8\. O-O \$3 \*$/);
+});
+
+test('a comment goes with its move when the move is replaced', () => {
+  const { game } = G.fromPgn('{Intro} 1. e4 {one} e5 {two}');
+  const back = G.goTo(game, 1);
+  assert.match(G.toPgn(G.play(back, mv(back, 'e7e5'))), /\{two\}/);
+  const branch = G.play(back, mv(back, 'c7c5'));
+  assert.equal(movetext(G.toPgn(branch)), '{Intro} 1. e4 {one} c5 *');
+});
+
+test('stored games keep their annotations', () => {
+  const { game } = G.fromPgn('{Intro} 1. e4 $1 {one} e5');
+  const restored = G.sanitizeGame(JSON.parse(JSON.stringify(game)));
+  assert.equal(G.toPgn(restored), G.toPgn(game));
+
+  const bad = { ...game, comment: 5, moves: [{ uci: 'e2e4', comment: {}, nags: ['$1', 'x}', 2] }] };
+  assert.equal(movetext(G.toPgn(G.sanitizeGame(bad))), '1. e4 $1 *');
+});
+
+test('games that differ only in annotations are told apart', () => {
+  const key = pgn => G.notesKey(G.fromPgn(pgn).game);
+  assert.notEqual(key('1. e4'), key('1. e4 {a}'));
+  assert.notEqual(key('1. e4'), key('1. e4 $1'));
+  assert.equal(key('1. e4 {a}'), key('1. e4 {a}'));
+});
+
+test('a result of several words does not count as a move', () => {
+  const { game, headers } = G.fromPgn('[Result "1/2 - 1/2"]\n\n{Intro} 1. e4 {hi} e5');
+  assert.equal(movetext(G.toPgn(game, headers)), '{Intro} 1. e4 {hi} e5 1/2 - 1/2');
+});

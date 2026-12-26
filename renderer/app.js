@@ -6,7 +6,7 @@ import {
   withPieces, withTurn, positionError, legalMoves, applyMove, applyUci, gameStatus, kingSquare, castleAllowed,
 } from './lib/position.js';
 import {
-  newGame, currentFen, fenAt, moveAt, lineKey, play, playLine, goTo, moveNumber, fromPgn, toPgn, sanitizeGame,
+  newGame, currentFen, fenAt, moveAt, lineKey, play, playLine, goTo, moveNumber, fromPgn, toPgn, sanitizeGame, notesKey,
 } from './lib/game.js';
 import { winPercent, judgeLine } from './lib/review.js';
 import { fmtScore, fmtNodes, whiteAhead, tbResult, pvToSan, cleanLines, escapeHtml } from './lib/format.js';
@@ -97,7 +97,8 @@ function savePrefs() {
 
 function saveGame() {
   const g = S.game;
-  const data = { start: g.start, moves: g.moves.map(m => m.uci), ply: g.ply, wish: g.wish, headers: g.headers ?? null };
+  const moves = g.moves.map(({ uci, comment, nags }) => ({ uci, comment, nags }));
+  const data = { start: g.start, comment: g.comment, moves, ply: g.ply, wish: g.wish, headers: g.headers ?? null };
   try { localStorage.setItem(GAME_KEY, JSON.stringify(data)); } catch { /* storage unavailable */ }
   // The stored evaluations follow the stored line, so undoing back to a reviewed game keeps its marks.
   saveEvalsSoon();
@@ -107,7 +108,9 @@ function restoreGame() {
   try {
     const data = JSON.parse(localStorage.getItem(GAME_KEY) || 'null');
     if (data && Array.isArray(data.moves)) {
-      const game = sanitizeGame({ ...data, moves: data.moves.map(uci => ({ uci })) });
+      // Games stored by earlier versions list each move as a bare UCI string.
+      const moves = data.moves.map(m => (typeof m === 'string' ? { uci: m } : m));
+      const game = sanitizeGame({ ...data, moves });
       if (game) {
         const headers = cleanHeaders(data.headers);
         S.game = headers ? { ...game, headers } : game;
@@ -403,7 +406,7 @@ function redo() {
 }
 
 function loadGame(game) {
-  if (lineKey(game) === lineKey(S.game) && game.ply === S.game.ply) return;
+  if (lineKey(game) === lineKey(S.game) && notesKey(game) === notesKey(S.game) && game.ply === S.game.ply) return;
   commit(game);
 }
 
