@@ -12,12 +12,15 @@ export const squareName = i => FILES[i % 8] + (8 - Math.floor(i / 8));
 const PIECES = 'pnbrqkPNBRQK';
 
 /**
- * Parses a FEN into { board, turn, castle, ep, half, full }.
+ * Parses a FEN or EPD into { board, turn, castle, ep, half, full }.
  * board holds 64 entries (a8 first) such as 'wK', 'bP' or null.
  * Only the piece placement is required; missing fields get their usual defaults.
  */
 export function parseFen(text) {
   const parts = String(text).trim().split(/\s+/);
+  // EPD has the same first four fields, followed by semicolon-terminated operations.
+  const operations = parts.slice(4).join(' ');
+  if (/^[A-Za-z][A-Za-z0-9_]*(?:\s|;)/.test(operations) && operations.endsWith(';')) parts.length = 4;
   if (parts.length > 6) throw new Error('Invalid FEN: too many fields');
   const [placement = '', turn = 'w', castle = '-', ep = '-', half = '0', full = '1'] = parts;
   const rows = placement.split('/');
