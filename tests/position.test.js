@@ -14,6 +14,20 @@ test('placement-only FEN gets defaults', () => {
   assert.equal(normalizeFen('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR'), 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w - - 0 1');
 });
 
+test('EPD operations are ignored when importing a position', () => {
+  const epd = 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq -';
+  assert.equal(normalizeFen(epd + ' bm Nf6;'), epd + ' 0 1');
+  assert.equal(normalizeFen(epd + ' bm Nf6; id "test position";'), epd + ' 0 1');
+  assert.equal(normalizeFen(epd + ' c0;'), epd + ' 0 1');
+  assert.equal(normalizeFen(epd + ' 14'), epd + ' 14 1');
+  assert.equal(normalizeFen(epd + ' 14 20'), epd + ' 14 20');
+  assert.throws(() => normalizeFen(epd + ' nope 20'), /bad move counters/);
+  assert.throws(() => normalizeFen(epd + ' 14 nope'), /bad move counters/);
+  assert.throws(() => normalizeFen(epd + ' 14 20 30'), /too many fields/);
+  assert.throws(() => normalizeFen(epd + ' bm Nf6'), /bad move counters/);
+  assert.throws(() => normalizeFen('8/8/8/8/8/8/8 w - - bm Nf6;'), /8 ranks/);
+});
+
 test('rejects malformed FENs', () => {
   assert.throws(() => parseFen('8/8/8/8/8/8/8'), /8 ranks/);
   assert.throws(() => parseFen('ppppppppp/7/8/8/8/8/8/8 w - - 0 1'), /8 squares/);
